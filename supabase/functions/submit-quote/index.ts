@@ -58,6 +58,36 @@ Deno.serve(async (request) => {
   }
 
   try {
+    const mailerooKey = Deno.env.get("MAILEROO_SENDING_KEY");
+    if (!mailerooKey) throw new Error("MAILEROO_SENDING_KEY is not configured");
+    const escapeHtml = (value: string | number | null) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]!);
+    const fields: Array<[string, string | number | null]> = [
+      ["Quote ID", data.id], ["Submitted", data.created_at], ["Name", row.full_name], ["Mobile", row.mobile],
+      ["Email", row.email], ["Emirate", row.emirate], ["Category", row.insurance_category],
+      ["Vehicle type", row.vehicle_type], ["Make", row.vehicle_make], ["Model", row.vehicle_model],
+      ["Year", row.manufacturing_year], ["Coverage", row.coverage], ["Additional info", row.additional_info],
+    ];
+    const html = `<h2>New QUICK GROUP insurance enquiry</h2><table cellpadding="8" cellspacing="0" border="1">${fields.map(([label, value]) => `<tr><th align="left">${escapeHtml(label)}</th><td>${escapeHtml(value) || "—"}</td></tr>`).join("")}</table>`;
+    const plain = `New QUICK GROUP insurance enquiry\n\n${fields.map(([label, value]) => `${label}: ${value ?? "—"}`).join("\n")}`;
+    const mailResponse = await fetch("https://smtp.maileroo.com/api/v2/emails", {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Api-Key": mailerooKey },
+      body: JSON.stringify({
+        from: { address: "alert@quickgroup.maileroo.app", display_name: "QUICK GROUP Website" },
+        to: [{ address: "quickcarreg@gmail.com" }],
+        reply_to: { address: row.email, display_name: row.full_name },
+        subject: `New insurance enquiry: ${row.full_name}`,
+        html,
+        plain,
+        tags: { source: "quote-form", quote_id: String(data.id) },
+      }),
+    });
+    if (!mailResponse.ok) throw new Error(`Maileroo returned ${mailResponse.status}`);
+  } catch (error) {
+    console.error("quote saved; admin notification failed", data.id, error instanceof Error ? error.message : error);
+  }
+
+  try {
     const scriptUrl = Deno.env.get("GOOGLE_APPS_SCRIPT_URL");
     const scriptSecret = Deno.env.get("GOOGLE_SHEETS_SHARED_SECRET");
     if (!scriptUrl || !scriptSecret) throw new Error("Google Apps Script secrets are not configured");
