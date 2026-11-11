@@ -235,12 +235,11 @@ function QuotePage() {
     }
     setStatus("submitting");
     try {
-      const response = await fetch(`${supabaseUrl}/rest/v1/quote_requests`, {
+      const response = await fetch(`${supabaseUrl}/functions/v1/submit-quote`, {
         method: "POST",
         headers: {
           apikey: supabaseKey,
           "Content-Type": "application/json",
-          Prefer: "return=minimal",
         },
         body: JSON.stringify({
           ...values,
@@ -249,7 +248,10 @@ function QuotePage() {
           manufacturing_year: Number(values.manufacturing_year), additional_info: values.additional_info.trim(),
         }),
       });
-      if (!response.ok) throw new Error(`Submission failed (${response.status})`);
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error || `Submission failed (${response.status})`);
+      }
       setStatus("saved");
     } catch (error) {
       console.error("quote submission failed", error);

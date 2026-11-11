@@ -9,7 +9,9 @@ const emirates = ["Abu Dhabi", "Dubai", "Sharjah", "Ajman", "Fujairah", "Ras Al 
 const corsHeaders = { "access-control-allow-headers": "authorization, apikey, content-type", "access-control-allow-methods": "POST, OPTIONS", "vary": "Origin" };
 
 function isAllowedOrigin(origin: string | null) {
-  return !!origin && (Deno.env.get("SITE_ORIGIN") || "").split(",").map((value) => value.trim()).includes(origin);
+  const configured = (Deno.env.get("SITE_ORIGIN") || "https://quick-group-insurance.pages.dev,http://localhost:8000,http://localhost:5173")
+    .split(",").map((value) => value.trim()).filter(Boolean);
+  return !!origin && configured.includes(origin);
 }
 
 function json(body: unknown, status: number, origin: string | null) {
