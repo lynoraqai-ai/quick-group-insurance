@@ -59,7 +59,8 @@ Deno.serve(async (request) => {
 
   try {
     const mailerooKey = Deno.env.get("MAILEROO_SENDING_KEY");
-    if (!mailerooKey) throw new Error("MAILEROO_SENDING_KEY is not configured");
+    const adminEmail = Deno.env.get("MAILEROO_ADMIN_EMAIL");
+    if (!mailerooKey || !adminEmail) throw new Error("Maileroo notification secrets are not configured");
     const escapeHtml = (value: string | number | null) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]!);
     const fields: Array<[string, string | number | null]> = [
       ["Quote ID", data.id], ["Submitted", data.created_at], ["Name", row.full_name], ["Mobile", row.mobile],
@@ -74,7 +75,7 @@ Deno.serve(async (request) => {
       headers: { "content-type": "application/json", "X-Api-Key": mailerooKey },
       body: JSON.stringify({
         from: { address: "alert@quickgroup.maileroo.app", display_name: "QUICK GROUP Website" },
-        to: [{ address: "quickcarreg@gmail.com" }],
+        to: [{ address: adminEmail }],
         reply_to: { address: row.email, display_name: row.full_name },
         subject: `New insurance enquiry: ${row.full_name}`,
         html,
