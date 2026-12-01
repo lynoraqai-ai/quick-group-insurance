@@ -85,6 +85,26 @@ function App({ initialPage }: { initialPage?: Page } = {}) {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  useEffect(() => {
+    const revealItems = document.querySelectorAll<HTMLElement>(".scroll-reveal");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.18, rootMargin: "0px 0px -32px 0px" });
+
+    revealItems.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [page]);
+
   const navPage: Page = useMemo(() => {
     if (["vehicle", "motorcycle", "commercial", "vehicle-passing", "coverage"].includes(page)) return "services";
     if (page === "quote") return "home";
@@ -95,7 +115,7 @@ function App({ initialPage }: { initialPage?: Page } = {}) {
     <>
       <header className="site-header">
         <div className="wrap header-row">
-          <a className="brand" href={pageHref("home")} aria-label="QUICK GROUP home"><img src="/quick-group-logo-preview-2.png" alt="QUICK GROUP" /></a>
+          <a className="brand" href={pageHref("home")} aria-label="QUICK GROUP home"><img src="/quick-group-logo-transparent.png" alt="QUICK GROUP" /></a>
           <a className="button button-primary header-quote" href={pageHref("quote")}>Get Free Quote</a>
           <button className="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} aria-hidden="true"/> : <Menu size={22} aria-hidden="true"/>}</button>
           <nav className={menuOpen ? "main-nav open" : "main-nav"} aria-label="Main navigation">
@@ -147,9 +167,9 @@ function HomePage() {
     <section className="section section-muted"><div className="wrap"><SectionTitle eyebrow="Why QUICK GROUP" title="Why choose QUICK GROUP?" text="A straightforward, customer-focused service."/><div className="grid reason-grid">{reasons.map(([Icon, title]) => <IconCard icon={Icon} title={title} key={title}/>)}</div></div></section>
     <section className="section"><div className="wrap"><SectionTitle eyebrow="Local help" title="Visit our Abu Dhabi and Al Ain branches" text="QUICK GROUP lists two offices in Mussafah, Abu Dhabi, and one in Al Ain Sanaiya."/><div className="grid branch-grid">{branches.map((branch) => <BranchCard branch={branch} key={branch.name}/>)}</div><p><a className="button button-secondary" href={pageHref("branches")}>See all branch details and directions</a></p></div></section>
     <section className="section section-muted"><div className="wrap"><SectionTitle eyebrow="Quick answers" title="Insurance enquiries: common questions"/><div className="faq-list"><details><summary>Which vehicle insurance options can I enquire about?</summary><p>QUICK GROUP accepts enquiries for vehicle, motorcycle and commercial vehicle insurance, including TPL and Comprehensive options where available. Actual cover depends on the insurer and policy terms.</p></details><details><summary>Where are QUICK GROUP offices located?</summary><p>There are offices in Mussafah M4 and Mussafah M40 in Abu Dhabi, and Al Ain Sanaiya. Visit the branches page for the addresses and map directions.</p></details><details><summary>Can I request insurance help from another emirate?</summary><p>Yes. QUICK GROUP accepts insurance enquiries across the UAE. Send a request through the website or contact the team by phone, email or WhatsApp.</p></details></div></div></section>
-    <section className="section section-muted"><div className="wrap ceo-profile">
-      <img className="ceo-photo" src="/nasir-munawar-khan.png" alt="Nasir Munawar Khan, CEO of QUICK GROUP OF COMPANIES" />
-      <div className="ceo-copy"><span className="eyebrow">Our Leadership</span><h2>Nasir Munawar Khan</h2><p className="ceo-title">Chief Executive Officer</p><p>QUICK GROUP OF COMPANIES</p><a className="button button-secondary" href={pageHref("about")}>About QUICK GROUP</a></div>
+    <section className="section section-muted leadership-section"><div className="wrap ceo-profile">
+      <img className="ceo-photo scroll-reveal reveal-left" src="/nasir-munawar-khan-cutout.png" alt="Nasir Munawar Khan, CEO of QUICK GROUP OF COMPANIES" />
+      <div className="ceo-copy scroll-reveal reveal-right"><span className="eyebrow">Our Leadership</span><h2>Nasir Munawar Khan</h2><p className="ceo-title">Chief Executive Officer</p><p>QUICK GROUP OF COMPANIES</p><a className="button button-secondary" href={pageHref("about")}>About QUICK GROUP</a></div>
     </div></section>
     <section className="cta-band"><div className="wrap"><h2>Ready to request a quotation?</h2><p>Tell us about your vehicle and our team will get back to you.</p><a className="button button-light" href={pageHref("quote")}>Get a Free Quote</a></div></section>
   </>;
@@ -162,9 +182,9 @@ function AboutPage() {
       <div><h2>Who we are</h2><p>QUICK GROUP OF COMPANIES is committed to providing accessible and competitive insurance solutions across the United Arab Emirates.</p><p>We focus on customer satisfaction, professional assistance, convenient insurance services, and helping customers find suitable insurance solutions for their needs.</p></div>
       <div className="mission-stack"><article className="card"><span className="eyebrow">Our Mission</span><p>Our mission is to make insurance simple, accessible, and affordable for customers across the UAE by providing competitive insurance solutions, reliable support, and a professional customer experience.</p></article><article className="card"><span className="eyebrow">Our Vision</span><p>To become a trusted and recognized insurance service provider across the UAE through quality service, transparency, and long-term customer relationships.</p></article></div>
     </div></section>
-    <section className="section section-muted"><div className="wrap ceo-profile">
-      <img className="ceo-photo" src="/nasir-munawar-khan.png" alt="Nasir Munawar Khan, CEO of QUICK GROUP OF COMPANIES" />
-      <div className="ceo-copy"><span className="eyebrow">Our Leadership</span><h2>Nasir Munawar Khan</h2><p className="ceo-title">Chief Executive Officer</p><p>QUICK GROUP OF COMPANIES</p></div>
+    <section className="section section-muted leadership-section"><div className="wrap ceo-profile">
+      <img className="ceo-photo scroll-reveal reveal-left" src="/nasir-munawar-khan-cutout.png" alt="Nasir Munawar Khan, CEO of QUICK GROUP OF COMPANIES" />
+      <div className="ceo-copy scroll-reveal reveal-right"><span className="eyebrow">Our Leadership</span><h2>Nasir Munawar Khan</h2><p className="ceo-title">Chief Executive Officer</p><p>QUICK GROUP OF COMPANIES</p></div>
     </div></section>
     <section className="section"><div className="wrap"><SectionTitle title="Why choose QUICK GROUP?"/><div className="grid reason-grid">{reasons.map(([Icon, title]) => <IconCard icon={Icon} title={title} key={title}/>)}</div></div></section>
   </>;
@@ -306,7 +326,7 @@ function QuotePage() {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="wrap footer-grid"><div><a className="footer-logo" href={pageHref("home")}><img src="/quick-group-logo-preview-2.png" alt="QUICK GROUP"/></a><p>Vehicle, motorcycle and commercial vehicle insurance enquiries across the UAE.</p></div><div><h3>Pages</h3><a href={pageHref("about")}>About Us</a><a href={pageHref("vehicle")}>Vehicle Insurance</a><a href={pageHref("motorcycle")}>Motorcycle Insurance</a><a href={pageHref("commercial")}>Commercial Insurance</a><a href={pageHref("coverage")}>Insurance Coverage</a><a href={pageHref("quote")}>Get a Quote</a></div><div><h3>Contact</h3><a href="mailto:quickcarreg@gmail.com">quickcarreg@gmail.com</a><a href="https://wa.me/971563883991" target="_blank" rel="noreferrer">+971 56 388 3991</a><a href={pageHref("branches")}>Our three branches</a></div></div><div className="wrap copyright">© 2026 QUICK GROUP. All rights reserved. Coverage is subject to the insurer's policy terms.</div></footer>;
+  return <footer className="site-footer"><div className="wrap footer-grid"><div><a className="footer-logo" href={pageHref("home")}><img src="/quick-group-logo-transparent.png" alt="QUICK GROUP"/></a><p>Vehicle, motorcycle and commercial vehicle insurance enquiries across the UAE.</p></div><div><h3>Pages</h3><a href={pageHref("about")}>About Us</a><a href={pageHref("vehicle")}>Vehicle Insurance</a><a href={pageHref("motorcycle")}>Motorcycle Insurance</a><a href={pageHref("commercial")}>Commercial Insurance</a><a href={pageHref("coverage")}>Insurance Coverage</a><a href={pageHref("quote")}>Get a Quote</a></div><div><h3>Contact</h3><a href="mailto:quickcarreg@gmail.com">quickcarreg@gmail.com</a><a href="https://wa.me/971563883991" target="_blank" rel="noreferrer">+971 56 388 3991</a><a href={pageHref("branches")}>Our three branches</a></div></div><div className="wrap copyright">© 2026 QUICK GROUP. All rights reserved. Coverage is subject to the insurer's policy terms.</div></footer>;
 }
 
 export { App };

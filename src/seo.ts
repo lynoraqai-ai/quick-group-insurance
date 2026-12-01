@@ -120,8 +120,8 @@ export function structuredDataFor(page: Page): object {
       "@id": agencyId,
       name: "QUICK GROUP",
       url: `${siteUrl}/`,
-      logo: `${siteUrl}/quick-group-logo.png`,
-      image: `${siteUrl}/quick-group-logo.png`,
+      logo: `${siteUrl}/quick-group-logo-transparent.png`,
+      image: `${siteUrl}/quick-group-logo-transparent.png`,
       description: pageSeo.home.description,
       email: "quickcarreg@gmail.com",
       telephone: "+971563883991",
@@ -222,7 +222,7 @@ export function applySeo(page: Page): void {
   setMeta("og:type", "website", "property");
   setMeta("og:site_name", "QUICK GROUP", "property");
   setMeta("og:locale", "en_AE", "property");
-  setMeta("og:image", `${siteUrl}/quick-group-logo.png`, "property");
+  setMeta("og:image", `${siteUrl}/quick-group-logo-transparent.png`, "property");
   setMeta("twitter:card", "summary");
   setMeta("twitter:title", metadata.title);
   setMeta("twitter:description", metadata.description);
